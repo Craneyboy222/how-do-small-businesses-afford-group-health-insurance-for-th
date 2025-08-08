@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: health-insurance-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: health-insurance
+  template:
+    metadata:
+      labels:
+        app: health-insurance
+    spec:
+      containers:
+      - name: frontend
+        image: myregistry.com/health-insurance-frontend:latest
+        ports:
+        - containerPort: 80
+      - name: backend
+        image: myregistry.com/health-insurance-backend:latest
+        ports:
+        - containerPort: 3000
+      - name: db
+        image: postgres:latest
+        env:
+        - name: POSTGRES_DB
+          value: 'health_insurance_db'
+        - name: POSTGRES_USER
+          value: 'admin'
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: password

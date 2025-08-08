@@ -1,0 +1,88 @@
+openapi: 3.0.0
+info:
+  title: Health Insurance App API
+  description: API documentation for the enterprise health insurance application
+  version: '1.0'
+paths:
+  /api/users:
+    get:
+      summary: Retrieve all users
+      tags:
+        - users
+      responses:
+        '200':
+          description: A list of users
+      security:
+        - bearerAuth: []
+    post:
+      summary: Create a new user
+      tags:
+        - users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: User created
+  /api/insurance-plans:
+    get:
+      summary: Retrieve all insurance plans
+      tags:
+        - insurance-plans
+      responses:
+        '200':
+          description: A list of insurance plans
+    post:
+      summary: Add a new insurance plan
+      tags:
+        - insurance-plans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsurancePlan'
+      responses:
+        '201':
+          description: Insurance plan created
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+            - employee
+            - admin
+    InsurancePlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - PPO
+            - HDHP
+        monthly_cost:
+          type: number
+          format: float
+        coverage_details:
+          type: string
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT

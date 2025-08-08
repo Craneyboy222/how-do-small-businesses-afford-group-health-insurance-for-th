@@ -1,0 +1,34 @@
+/* Utility styles */
+.hidden {
+  @apply hidden;
+}
+.flex-center {
+  @apply flex items-center justify-center;
+}
+.text-center {
+  @apply text-center;
+}
+.text-right {
+  @apply text-right;
+}
+.grid-cols-2 {
+  @apply grid grid-cols-2 gap-4;
+}
+.grid-cols-3 {
+  @apply grid grid-cols-3 gap-4;
+}
+.mt-4 {
+  @apply mt-4;
+}
+.mb-4 {
+  @apply mb-4;
+}
+.ml-4 {
+  @apply ml-4;
+}
+.mr-4 {
+  @apply mr-4;
+}
+.p-4 {
+  @apply p-4;
+}

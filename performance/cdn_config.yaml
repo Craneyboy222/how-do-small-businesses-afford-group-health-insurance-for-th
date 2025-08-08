@@ -1,0 +1,12 @@
+origin_requests:
+  headers:
+    include:
+      - "Accept-Encoding"
+      - "User-Agent"
+  cache_behavior:
+    default:
+      ttl: 3600
+    overrides:
+      "/api/*":
+        ttl: 60
+  gzip_enabled: true

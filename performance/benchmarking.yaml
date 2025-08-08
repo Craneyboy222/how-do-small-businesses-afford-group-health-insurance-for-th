@@ -1,0 +1,26 @@
+test_scenarios:
+  - type: load
+    name: "Basic Load Test"
+    url: "https://example.com/api/users"
+    method: GET
+    load_profile:
+      initial_users: 10
+      max_users: 1000
+      spawn_rate: 10
+    duration: 10m
+  - type: stress
+    name: "Stress Test"
+    url: "https://example.com/api/insurance-plans"
+    method: GET
+    load_profile:
+      initial_users: 50
+      max_users: 5000
+      spawn_rate: 50
+    duration: 15m
+  - type: soak
+    name: "Soak Test"
+    url: "https://example.com/api/user-plans/{userId}"
+    method: GET
+    load_profile:
+      users: 500
+    duration: 2h

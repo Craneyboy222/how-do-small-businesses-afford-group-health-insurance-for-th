@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insurance-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: insurance-app
+  template:
+    metadata:
+      labels:
+        app: insurance-app
+    spec:
+      containers:
+      - name: frontend
+        image: myregistry/insurance-frontend:latest
+        ports:
+        - containerPort: 80
+      - name: backend
+        image: myregistry/insurance-backend:latest
+        ports:
+        - containerPort: 3000
+      - name: socket
+        image: myregistry/insurance-socket:latest
+        ports:
+        - containerPort: 4000
+      - name: file-storage
+        image: amazon/aws-cli
+        command: ["/bin/sh", "-c", "aws s3 sync /data s3://my-bucket/data"]
+        volumeMounts:
+        - name: data-volume
+          mountPath: /data
+      volumes:
+      - name: data-volume
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: insurance-app-service
+spec:
+  selector:
+    app: insurance-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  - protocol: TCP
+    port: 3000
+    targetPort: 3000
+  - protocol: TCP
+    port: 4000
+    targetPort: 4000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: insurance-app-ingress
+spec:
+  rules:
+  - host: insurance.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: insurance-app-service
+            port:
+              number: 80

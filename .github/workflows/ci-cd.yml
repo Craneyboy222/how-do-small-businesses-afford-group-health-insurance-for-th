@@ -1,0 +1,39 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Set up Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '14'
+    - name: Install dependencies
+      run: npm install
+    - name: Run tests
+      run: npm test
+    - name: Build Docker image
+      run: docker build -t myregistry.com/health-insurance:${{ github.sha }} .
+    - name: Push Docker image
+      run: docker push myregistry.com/health-insurance:${{ github.sha }}
+    - name: Deploy to Kubernetes
+      uses: manusa/actions-setup-minikube@v2.4.0
+      with:
+        kubernetes-version: '1.21.0'
+    - name: Apply Kubernetes manifests
+      run: |
+        kubectl apply -f k8s/app-deployment.yaml
+        kubectl apply -f k8s/app-service.yaml
+        kubectl apply -f k8s/ingress.yaml
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Run security scan
+      uses: aquasecurity/trivy-action@master

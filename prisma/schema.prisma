@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  role          Role
+  passwordHash  String
+  userPlans     UserPlan[]
+  documents     Document[]
+
+  @@index([email])
+}
+
+enum Role {
+  EMPLOYEE
+  ADMIN
+}
+
+model InsurancePlan {
+  id               Int       @id @default(autoincrement())
+  name             String
+  type             PlanType
+  monthlyCost      Decimal   @db.Decimal(10, 2)
+  coverageDetails  String
+  userPlans        UserPlan[]
+}
+
+enum PlanType {
+  PPO
+  HDHP
+}
+
+model UserPlan {
+  userId    Int
+  planId    Int
+  startDate DateTime
+  endDate   DateTime
+
+  user      User        @relation(fields: [userId], references: [id])
+  plan      InsurancePlan @relation(fields: [planId], references: [id])
+
+  @@id([userId, planId])
+  @@index([userId])
+  @@index([planId])
+}
+
+model Document {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  documentType DocumentType
+  filePath     String
+
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+enum DocumentType {
+  QUOTE
+  POLICY
+  BILLING
+}

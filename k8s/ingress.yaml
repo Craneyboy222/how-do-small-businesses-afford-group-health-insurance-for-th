@@ -1,0 +1,16 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: health-insurance-ingress
+spec:
+  rules:
+  - host: health-insurance.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: health-insurance-service
+            port:
+              number: 80

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  JWT_SECRET: supersecretkey
+  API_URL: 'https://api.health-insurance.example.com'

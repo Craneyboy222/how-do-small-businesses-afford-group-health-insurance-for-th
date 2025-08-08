@@ -1,0 +1,38 @@
+load_balancer:
+  provider: aws
+  type: application
+  rules:
+    - host: '*.example.com'
+      path: '/*'
+      target: web
+      health_check:
+        path: '/health'
+        interval: 30
+        timeout: 5
+        unhealthy_threshold: 3
+
+cdn:
+  provider: aws
+  distribution:
+    origins:
+      - domain_name: 'example.com'
+
+metrics:
+  provider: aws
+  cloudwatch:
+    alarms:
+      - metric_name: 'CPUUtilization'
+        threshold: 80
+        evaluation_periods: 5
+        statistic: 'Average'
+        comparison_operator: 'GreaterThanThreshold'
+
+auto_scaling:
+  provider: aws
+  min_instances: 2
+  max_instances: 10
+  scaling_policies:
+    - metric: 'CPUUtilization'
+      threshold: 70
+      adjustment: 1
+      cooldown: 300
